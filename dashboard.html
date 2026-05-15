@@ -1,0 +1,175 @@
+<title>{{ title }}</title>
+{% extends "metadata.html" %}
+
+{% block content %}
+
+{% include "header.html" %}
+
+<style>
+body {
+    margin: 0;
+    font-family: "Tajawal", sans-serif;
+    display: flex;
+    height: 100vh;
+}
+
+.dashboard {
+    background: #f8fafc;
+    border-radius: 20px;
+    padding: 20px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+}
+
+/* Chart */
+.chart {
+    width: 60%;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    height: 220px;
+}
+
+/* wider bars */
+.bar {
+    width: 60px;
+    background: #10b981;
+    border-radius: 10px;
+}
+
+.bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.label {
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* Left */
+.left {
+    width: 35%;
+    text-align: center;
+}
+
+.circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    margin: auto;
+    position: relative;
+}
+
+.circle::before {
+    content: "";
+    width: 110px;
+    height: 110px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+
+.circle span {
+    position: absolute;
+    top: 55px;
+    width: 100%;
+    text-align: center;
+    font-weight: bold;
+    font-size: 20px;
+    left: 5%;
+}
+
+.stats {
+    margin-top: 15px;
+}
+
+/* Months */
+.months {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+}
+
+.month {
+    padding: 10px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.month.active {
+    background: #065f46;
+    color: white;
+    border: 2px solid gold;
+}
+
+.modal {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.6);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content {
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    width:400px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+</style>
+
+<div class="container-xxl">
+    <h2>زوار الحرم</h2>
+
+<div class="dashboard">
+    <div class="top">
+
+        <!-- Chart -->
+        <div style="width:60%">
+            <div class="chart" id="chart"></div>
+        </div>
+
+    </div>
+
+    <!-- Months -->
+    <div class="months" id="months">
+        {% for key, month in months.items() %}
+        <div class="month" data-id="{{ key }}">{{ month }}</div>
+        {% endfor %}
+    </div>
+</div>
+</div>
+
+<script>
+    $().ready(function() {
+        $('.month').click(function() {
+            $('.month').removeClass('active');
+            $(this).addClass('active');
+
+            monthkey = $(this).attr('data-id');
+            url = '/getpredict';
+            $.post(url, {month: monthkey}, function(data){
+                console.log(data);
+                $('#chart').html("التوقع : " + data.Predicted_People_Count);
+            });
+        });
+    });
+</script>
+
+{% include "footer.html" %}
+
+{% endblock %}

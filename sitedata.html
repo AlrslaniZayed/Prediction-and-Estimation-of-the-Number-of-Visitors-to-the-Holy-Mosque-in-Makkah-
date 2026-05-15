@@ -1,0 +1,293 @@
+<title>{{ title }}</title>
+{% extends "metadata.html" %}
+
+{% block content %}
+
+{% include "header.html" %}
+
+<style>
+body {
+    margin: 0;
+    font-family: "Tajawal", sans-serif;
+    display: flex;
+    height: 100vh;
+}
+
+.dashboard {
+    background: #f8fafc;
+    border-radius: 20px;
+    padding: 20px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+}
+
+/* Chart */
+.chart {
+    width: 60%;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    height: 220px;
+}
+
+/* wider bars */
+.bar {
+    width: 60px;
+    background: #10b981;
+    border-radius: 10px;
+}
+
+.bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.label {
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* Left */
+.left {
+    width: 35%;
+    text-align: center;
+}
+
+.circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    margin: auto;
+    position: relative;
+}
+
+.circle::before {
+    content: "";
+    width: 110px;
+    height: 110px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+
+.circle span {
+    position: absolute;
+    top: 55px;
+    width: 100%;
+    text-align: center;
+    font-weight: bold;
+    font-size: 20px;
+    left: 5%;
+}
+
+.stats {
+    margin-top: 15px;
+}
+
+/* Months */
+.months {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+}
+
+.month {
+    padding: 10px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.month.active {
+    background: #065f46;
+    color: white;
+    border: 2px solid gold;
+}
+
+.modal {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.6);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content {
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    width:400px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+</style>
+
+<div class="container-xxl">
+    <h2>المدخلات</h2>
+
+<div class="dashboard">
+    <div class="top">
+
+        <!-- Chart -->
+        <div style="width:60%">
+            <div class="chart" id="chart"></div>
+        </div>
+
+        <!-- Left -->
+        <div class="left">
+            <div class="circle" id="circle">
+                <span id="percent">0%</span>
+            </div>
+
+            <div class="stats">
+                <p style="display: none;"><strong id="internal"></strong></p>
+                <p>التعداد: <strong id="external"></strong></p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Months -->
+    <div class="months" id="months"></div>
+</div>
+</div>
+
+<script>
+let data = {{ data|tojson }};
+let months = {{ months|tojson }};
+let currentMonth = "";
+
+console.log(data);
+
+const value = data["1"].firsthalf["3"];
+
+
+  let total = 0;
+  
+  for (mon=1; mon<12;mon++) {
+        for (i=1; i<=15;i++) {
+            total += data[mon.toString()].firsthalf[i.toString()];
+        }
+        for (i=16; i<=31; i++) {
+            total += data[mon.toString()].secondhalf[i.toString()];
+        }
+    }
+
+
+// -----------------------------
+// Render
+// -----------------------------
+function render(month) {
+    console.log("month = " + month.toString() + " count:"+ data[month]['firsthalf'][2].toString());
+    currentMonth = month;
+
+    firsthalfs = 0;
+    for(i=1; i<=15; i++){
+        firsthalfs += data[month.toString()].firsthalf[i.toString()];
+    }
+
+    secondhalfs = 0;
+    for(i=16; i<=31; i++){
+        secondhalfs += data[month.toString()].secondhalf[i.toString()];
+    }
+
+    let d = firsthalfs + secondhalfs;
+
+    let percent = total > 0 ? Math.round((d / total) * 100) : 0;
+
+    document.getElementById("percent").innerText = percent + "%";
+    document.getElementById("circle").style.background = `conic-gradient(#065f46 ${percent}%, #ddd 0)`;
+
+    document.getElementById("internal").innerText = d;
+
+    // -----------------------------
+    // Half-month chart
+    // -----------------------------
+    const chart = document.getElementById("chart");
+    chart.innerHTML = "";
+
+    const halves = {
+        "النصف الأول": firsthalfs || 0,
+        "النصف الثاني": secondhalfs || 0
+    };
+
+    console.log(firsthalfs);
+    console.log(secondhalfs);
+
+    const maxValue = Math.max(...Object.values(halves), 1);
+
+    Object.keys(halves).forEach(labelText => {
+
+        let g = document.createElement("div");
+        g.className = "bar-group";
+
+        let value = halves[labelText];
+
+        let bar = document.createElement("div");
+        bar.className = "bar";
+
+        const height = (value / maxValue) * 220;
+        bar.style.height = height + "px";
+
+        // value above bar
+        let valueText = document.createElement("div");
+        valueText.innerText = value;
+        valueText.style.fontSize = "12px";
+
+        let label = document.createElement("div");
+        label.className = "label";
+        label.innerText = labelText;
+
+        g.appendChild(valueText);
+        g.appendChild(bar);
+        g.appendChild(label);
+
+        chart.appendChild(g);
+    });
+
+    // Active month
+    document.querySelectorAll(".month").forEach(m => {
+        m.classList.remove("active");
+        if (m.dataset.month === month) {
+            m.classList.add("active");
+        }
+    });
+}
+
+// -----------------------------
+// Months UI
+// -----------------------------
+const monthsContainer = document.getElementById("months");
+
+for (let m in months){
+    const d = data[m];
+    const total = d.internal + d.external;
+
+    let div = document.createElement("div");
+    div.className = "month";
+    div.dataset.month = m;
+
+    div.innerHTML = `${months[m]}`; //<br><small>${total}</small>
+    div.id = m;
+    div.onclick = () => render(m);
+
+    monthsContainer.appendChild(div);
+}
+
+// Initial
+render(1);
+</script>
+
+{% include "footer.html" %}
+
+{% endblock %}

@@ -1,0 +1,79 @@
+<title>{{ title }}</title>
+{% extends "metadata.html" %}
+
+{% block content %}
+
+<!-- Navbar -->
+{% include "header.html" %}
+
+
+<div class="container-xxl mt-4">
+    <h2 class="mb-4">ملفات الفيديو</h2>
+    
+    <!-- Upload form -->
+    <div class="mb-6">
+        <form method="post" action="/upload" enctype="multipart/form-data" class="d-flex gap-2">
+            <label for="file" class="form-label">اختر:</label>
+            <input type="file" name="file" accept="video/*" required class="form-control">
+
+            <!-- Optional date input -->
+            <label for="createdon" class="form-label">تاريخ:</label>
+            <input type="text" name="createdon" id="createdon" class="form-control">
+
+            <input type="submit" value="رفع الفيديو" class="btn btn-primary">
+        </form>
+    </div>
+
+    {% if videos|length == 0 %}
+        <div class="alert alert-danger">لا يوجد ملفات</div>
+    {% else %}
+        <!-- Responsive Bootstrap table -->
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>اسم الملف</th>
+                        <th>تاريخ الرفع</th>
+                        <th>أكبر تعداد</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for video in videos %}
+                    <tr>
+                        <td>{{ video["filename"] }}</td>
+                        <td><span class="hijri">{{ video["createdon"] }}</span> هجرى</td>
+                        <td>{{ counts.get(video["videoid"], 0) }}</td>
+                        <td>
+                            <a href='/detection/{{ video["videoid"] }}/{{ video["filename"] }}' class="btn btn-warning btn-sm">توقع</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+  $().ready(function(){
+        $("#createdon").hijriDatePicker({
+                hijri: true,
+                showSwitcher: true
+        });   
+
+        $('.hijri').each(function(){
+            obj = $(this);
+            hval = eval($(this).html());
+            fetch("/api_hijri/" + hval)
+            .then(res => res.json())
+            .then(data => {
+                obj.html(data.hijri);
+            });            
+        });
+  });
+</script>
+<!-- Footer -->
+{% include "footer.html" %}
+
+{% endblock %}

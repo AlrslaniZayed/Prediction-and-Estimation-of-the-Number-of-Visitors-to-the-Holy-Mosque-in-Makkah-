@@ -1,0 +1,53 @@
+
+<title>{{ title }}</title>
+{% extends "metadata.html" %}
+
+
+
+{% block content %}
+<!-- Navbar -->
+{% include "header.html" %}
+
+<!-- Hero -->
+<section class="hero">
+    <h1>مرحبا</h1>
+    <p>
+         مرحبا بكم فى برنامج توقع الزحام 
+    </p>
+
+    <div class="buttons">
+        <a class="sitebtn btn-cyan" href="/register">أبدا ←</a>
+    </div>
+</section>
+
+<!-- Cards -->
+<section class="cards">
+    <div class="card">
+        <div class="card-icon">❤️</div>
+        <h3>المهام</h3>
+        <p>
+            ماتتضمنه المهام
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">👥</div>
+        <h3>الرؤى</h3>
+        <p>
+            ماتتضمنه الرؤى
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">🏅</div>
+        <h3>الفوائد</h3>
+        <p>
+            ماتتضمنه الفوائد
+        </p>
+    </div>
+</section>
+
+<!-- Footer -->
+{% include "footer.html" %}
+
+{% endblock %}

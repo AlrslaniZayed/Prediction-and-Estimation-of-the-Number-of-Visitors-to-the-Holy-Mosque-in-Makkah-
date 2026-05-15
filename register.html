@@ -1,0 +1,122 @@
+<title>{{ title }}</title>
+{% extends "metadata.html" %}
+
+
+{% block content %}
+
+<!-- Navbar -->
+{% include "header.html" %}
+
+<style>
+    .error{color: #F00;}
+</style>
+<script>
+$().ready(function(){
+
+        // 2. Initialize Validation
+        $("#form1").validate({
+            rules: {
+                fullname: {
+                    required: true,
+                    minlength: 3
+                },
+                email: {
+                    required: true,
+                    email: true
+                },
+                mobile: {
+                    required: true,
+                    digits: true, // Ensures only numbers
+                    minlength: 10 // Example: ensure at least 10 digits
+                },
+                address: {
+                    required: true
+                },
+                fileno: {
+                    // Conditional Requirement: Required only if roleid is 3 (Orphanage)
+                    required: function(element) {
+                        return $("#roleid").val() == "3";
+                    }
+                },
+                username: {
+                    required: true
+                },
+                password: {
+                    required: true,
+                    minlength: 6
+                }
+            },
+            messages: {
+                fullname: "الرجاء إدخال الاسم الكامل",
+                email: {
+                    required: "الرجاء إدخال البريد الإلكتروني",
+                    email: "الرجاء إدخال بريد إلكتروني صحيح"
+                },
+                mobile: {
+                    required: "الرجاء إدخال رقم الهاتف",
+                    digits: "رقم الهاتف يجب أن يكون أرقاماً فقط"
+                },
+                address: "الرجاء إدخال العنوان",
+                fileno: "رقم الملف مطلوب لدار الأيتام",
+                username: "الرجاء إدخال اسم المستخدم",
+                password: {
+                    required: "الرجاء إدخال كلمة المرور",
+                    minlength: "كلمة المرور يجب أن تكون 6 أحرف على الأقل"
+                }
+            },
+            submitHandler: function(form) {
+                // If validation passes, you can submit the form via AJAX or let it submit normally
+                form.submit();
+            }
+        });     
+});
+
+</script>
+<!-- Center Form -->
+<div class="container">
+    <div class="card" style="width:50%;">
+        <h2>إنشاء حساب</h2>
+
+        <a href="#" class="btn-primary" style="border-radius: 20px;">Welcome herer</a>
+
+        <form name="form1" id="form1" method="post">
+            <div class="form-group">
+                <label>Account type</label>
+                <input type="hidden" name="roleid" id="roleid" value="2">
+            </div>
+
+            <div class="form-group">
+                <input type="text" placeholder="الاسم" name="fullname">
+            </div>
+
+            <div class="form-group">
+                <input type="email" placeholder="you@example.com" name="email">
+            </div>
+
+            <div class="form-group">
+                <input type="text" placeholder="رقم الجوال" name="mobile">
+            </div>
+
+
+            <div class="form-group">
+                <input type="text" placeholder="اسم المستخدم" name="username">
+            </div>
+
+            <div class="form-group">
+                <input type="password" placeholder="كلمة المرور" name="password">
+            </div>
+
+            <button class="sitebtn btn-cyan" type="submit">تسجيل</button>
+        </form>
+
+        <div class="login-link">
+            لديك حساب بالفعل <a href="/login">دخول</a>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+{% include "footer.html" %}
+
+{% endblock %}
+

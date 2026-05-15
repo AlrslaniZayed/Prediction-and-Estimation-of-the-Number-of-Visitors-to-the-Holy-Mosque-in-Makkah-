@@ -1,0 +1,67 @@
+{% extends "metadata.html" %}
+
+{% block content %}
+
+{% include "header.html" %}
+
+<div class="container-xxl">
+    <h2>توقع الاعداد</h2>
+
+    <div>
+        <label for="timestamp">أدخل تاريخ:</label>
+        <input type="date" id="timestamp" placeholder="e.g., 1681000000">
+        <button id="getResults" class="sitebtn btn-cyan">توقع</button>
+    </div>
+
+    <div id="results">
+        <h2>نتائج التوقع</h2>
+        <table id="resultTable" class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>التاريخ</th>
+                    <th>توقع عدد الأشخاص</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr id="resultshow"><td colspan="2">لم يتم ادخال تاريخ</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div  style="min-height: 300px;"></div>
+
+    <script>
+    $().ready(function(){
+        $('#getResults').click(function(){
+            dateval = $('#timestamp').val();
+            url = '/getpredict?date=' + dateval;
+            $.post(url, {}, function(data){
+                showResults(data);
+            });
+        });
+    });
+
+
+        function showResults(data) {
+            const tbody = document.querySelector("#resultTable tbody");
+            tbody.innerHTML = ""; // clear table
+            if(!data || data.length === 0) {
+                tbody.innerHTML = "<tr><td colspan='2'>No data</td></tr>";
+                return;
+            }
+            data.forEach(row => {
+                const tr = document.createElement("tr");
+                const tdDate = document.createElement("td");
+                tdDate.textContent = row.Date;
+                const tdCount = document.createElement("td");
+                tdCount.textContent = row.Predicted_People_Count.toFixed(2);
+                tr.appendChild(tdDate);
+                tr.appendChild(tdCount);
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+
+{% include "footer.html" %}
+
+{% endblock %}
+

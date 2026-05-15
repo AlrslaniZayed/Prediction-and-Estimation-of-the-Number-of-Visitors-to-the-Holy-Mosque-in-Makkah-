@@ -1,0 +1,108 @@
+<title>{{ title }}</title>
+{% extends "metadata.html" %}
+
+
+{% block content %}
+
+<script>
+$().ready(function(){
+    var G;
+    $("#startBtn").click(function(){
+        let selectedVideo = $("#videoSelect").html();
+        if (!selectedVideo) {
+            alert("لم يتم ايجاد الملف");
+            return;
+        }
+
+        // Show the video element
+        window.open('/loadvideo/' + selectedVideo, 'videoStream');
+
+        // Run counter update every second until the AJAX call completes
+        G = setInterval(updateCounters, 1000);
+        $(this).hide();
+    });
+    
+    // Function to fetch and update people count and max people count during detection
+    function updateCounters() {
+        fetch('/people_count')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('people-count').innerText = data.count;
+            })
+            .catch(err => console.error(err));
+        fetch('/max_people_count')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('max_people_count').innerText = data.max_count;
+            })
+            .catch(err => console.error(err));
+    }
+
+    $('#saveInDB').click(function(){
+        obj = $(this);
+        totalPeople = $('#max_people_count').html();
+        videoid = $("#videoid").val();
+        createdon = eval($("#createdon").html());
+        url = "/saveData"
+        clearInterval(G); // Stop the counter updates
+        $.post(url, {counts: totalPeople, videoid:videoid, createdon:createdon}, function(data){
+            $("#results").html(data);
+            $("#results").show();
+            $('#getVals').hide();
+            obj.hide();
+        }).fail(function(){
+            alert("حدث خطأ أثناء حفظ البيانات");
+        });
+    });
+});
+
+</script>
+
+<!-- Navbar -->
+{% include "header.html" %}
+
+
+<div class="container-xxl">
+    <h2>اكتشاف الفيديو</h2>
+    <div class="row">
+        <div class="col-2">
+            <a href="/getVideos" class="btn btn-secondary btn-sm">رجوع</a>
+        </div>
+    </div>
+
+    <div class="row" align="center">
+        <div class="col-3"></div>
+        <div class="col-6">
+            <h3>
+                أقصى عدد للناس: <span id="max_people_count">0</span> 
+            </h3>    
+            <h4>العد الفعلى: <span id="people-count">0</span></h4>
+        </div>
+        <div class="col-3"></div>
+    </div>
+    
+    {% for vid in videodata %}
+    <div id="createdon" style="display:none">{{ vid.createdon }}</div>
+    {% endfor %}
+
+    <div class="row" style="min-height: 400px;" align="center" id="getVals">
+        <div class="col-12">
+            <div>اسم الملف: <span id="videoSelect">{{ video_name }}</span> - 
+                <button id="startBtn" class="btn btn-success btn-sm">ابدأ التوقع</button>
+                <input type="button" id="saveInDB" value="Save to Database" class="btn btn-primary  btn-sm" />
+            </div>
+            <iframe id="videoStream" name="videoStream" border="0" scroll="0" width="720" height="400"></iframe>
+            <input type="hidden" id="videoid" value="{{ videoid }}">
+            
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="alert alert-success" id="results" style="display:none"></div>
+    </div>
+</div>
+
+<!-- Footer -->
+{% include "footer.html" %}
+
+{% endblock %}

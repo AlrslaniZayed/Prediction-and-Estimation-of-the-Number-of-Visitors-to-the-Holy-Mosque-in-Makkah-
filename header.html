@@ -1,0 +1,17 @@
+
+<div class="navbar">
+    <div class="nav-links">
+        {% if session.get("logged") %}
+            <p>مرحبا {{ session.username }}</p>
+            <a href="/dashboard">زوار الحرم</a>
+            <a href="{{ url_for('sitedata') }}">التوقعات</a>                    
+            <a href="{{ url_for('getVideos') }}">ملفات الفيديو</a>                    
+            <a href="{{ url_for('logout') }}">خروج</a>        
+        {% else %}
+            <a href="/">الرئيسية</a>
+            <a href="/register">تسجيل جديد</a>
+            <a href="/login">دخول</a>
+            <a href="#">عن الموقع</a>
+        {% endif %}
+    </div>
+</div>
